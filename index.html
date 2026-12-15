@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>🎄 圣诞快乐</title>
+<style>
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 25%, #14294a 0%, #0a1324 45%, #04070e 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #eaf2ff;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .hidden { display: none !important; }
+
+  /* ================= 输入页 ================= */
+  #entry {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    z-index: 10;
+    animation: fadeIn .6s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  #entry .emoji {
+    font-size: clamp(40px, 12vw, 72px);
+    filter: drop-shadow(0 0 20px rgba(120, 220, 160, .5));
+    animation: bob 3s ease-in-out infinite;
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+  }
+
+  #entry h1 {
+    margin: 0;
+    font-size: clamp(26px, 7vw, 42px);
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, #ffd93d, #ff9ff3, #6bcbff, #7bed9f, #ffd93d);
+    background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+    animation: shimmer 5s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: 200% center; } }
+
+  #entry p {
+    margin: 0 0 6px;
+    color: #9fb3d1;
+    font-size: clamp(13px, 3.5vw, 15px);
+  }
+
+  #nameInput {
+    width: min(320px, 84vw);
+    padding: 14px 18px;
+    font-size: 17px;
+    text-align: center;
+    color: #fff;
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 14px;
+    outline: none;
+    transition: border-color .25s, background .25s, box-shadow .25s;
+  }
+  #nameInput::placeholder { color: #6b7d96; }
+  #nameInput:focus {
+    border-color: rgba(255, 217, 61, .7);
+    background: rgba(255, 255, 255, .1);
+    box-shadow: 0 0 0 4px rgba(255, 217, 61, .12), 0 0 24px rgba(255, 217, 61, .2);
+  }
+  #nameInput.shake { animation: shake .45s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    18% { transform: translateX(-9px); }
+    36% { transform: translateX(9px); }
+    54% { transform: translateX(-6px); }
+    72% { transform: translateX(6px); }
+    88% { transform: translateX(-3px); }
+  }
+
+  #err {
+    min-height: 20px;
+    font-size: 13px;
+    color: #ff8f8f;
+    letter-spacing: .5px;
+    opacity: 0;
+    transition: opacity .25s;
+    text-align: center;
+  }
+  #err.show { opacity: 1; }
+
+  #enterBtn {
+    padding: 13px 34px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #06210f;
+    background: linear-gradient(135deg, #a8e063, #56ab2f);
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 8px 26px rgba(86, 171, 47, .35);
+    transition: transform .18s, box-shadow .18s;
+  }
+  #enterBtn:hover  { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(86, 171, 47, .5); }
+  #enterBtn:active { transform: translateY(0) scale(.98); }
+
+  /* ================= 圣诞树场景 ================= */
+  #scene { position: fixed; inset: 0; z-index: 5; }
+
+  #cv { position: absolute; inset: 0; display: block; }
+
+  #greet {
+    position: absolute;
+    left: 0; right: 0;
+    bottom: calc(3vh + env(safe-area-inset-bottom));
+    text-align: center;
+    pointer-events: none;
+  }
+  #greet .merry {
+    font-size: clamp(11px, 3vw, 14px);
+    letter-spacing: 6px;
+    color: #8fa8c8;
+    margin-bottom: 6px;
+  }
+  #who {
+    display: inline-block;
+    font-size: clamp(24px, 6.5vw, 52px);
+    font-weight: 800;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, #ffd93d, #ff8fab, #a29bfe, #7bed9f, #ffd93d);
+    background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+    animation: shimmer 4s linear infinite;
+  }
+  #greet .wish {
+    margin-top: 8px;
+    font-size: clamp(12px, 3.2vw, 15px);
+    color: #a8bdd8;
+    letter-spacing: 1px;
+  }
+
+  #changeBtn {
+    position: absolute;
+    top: calc(14px + env(safe-area-inset-top));
+    right: 14px;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: #b9cbe3;
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 10px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: .2s;
+  }
+  #changeBtn:hover { background: rgba(255, 255, 255, .14); color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- ---------- 输入页 ---------- -->
+<div id="entry">
+  <div class="emoji">🎄</div>
+  <h1>Merry Christmas</h1>
+  <p>输入专属名字，点亮圣诞树</p>
+  <input id="nameInput" type="text" maxlength="16" placeholder="输入名字…" autocomplete="off" />
+  <div id="err"></div>
+  <button id="enterBtn">点亮圣诞树</button>
+</div>
+
+<!-- ---------- 圣诞树场景 ---------- -->
+<div id="scene" class="hidden">
+  <canvas id="cv"></canvas>
+  <button id="changeBtn">退出</button>
+  <div id="greet">
+    <div class="merry">MERRY CHRISTMAS</div>
+    <div id="who"></div>
+    <div class="wish">愿这个冬天，所有的美好都奔向你 ✨</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==========================================================
+     ⭐ 只允许这个名字进入
+     ========================================================== */
+  const ALLOWED_NAME = '张晨曦';
+  /* ========================================================== */
+
+  const PASS_KEY = 'xmas_unlocked';
+  const norm = s => (s || '').trim().toLowerCase();
+
+  const entry     = document.getElementById('entry');
+  const scene     = document.getElementById('scene');
+  const cv        = document.getElementById('cv');
+  const ctx       = cv.getContext('2d');
+  const nameInput = document.getElementById('nameInput');
+  const enterBtn  = document.getElementById('enterBtn');
+  const whoEl     = document.getElementById('who');
+  const changeBtn = document.getElementById('changeBtn');
+  const errEl     = document.getElementById('err');
+
+  let W = 0, H = 0, DPR = 1;
+  let tree = null, lights = [], snow = [];
+  let running = false, startTime = 0;
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  /* ================= 通行证 ================= */
+  function isUnlocked() {
+    try {
+      return norm(localStorage.getItem(PASS_KEY)) === norm(ALLOWED_NAME);
+    } catch (e) { return false; }
+  }
+  function unlock(name) {
+    try { localStorage.setItem(PASS_KEY, name); } catch (e) {}
+  }
+  function relock() {
+    try { localStorage.removeItem(PASS_KEY); } catch (e) {}
+  }
+  function storedName() {
+    try { return localStorage.getItem(PASS_KEY) || ALLOWED_NAME; }
+    catch (e) { return ALLOWED_NAME; }
+  }
+
+  /* ================= 布局 ================= */
+  function resize() {
+    DPR = Math.min(window
