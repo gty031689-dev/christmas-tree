@@ -1,243 +1,90 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>🎄 圣诞快乐</title>
 <style>
-  * { box-sizing: border-box; }
-
-  html, body {
-    margin: 0; padding: 0;
-    height: 100%;
-    overflow: hidden;
-    background: radial-gradient(ellipse at 50% 25%, #14294a 0%, #0a1324 45%, #04070e 100%);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    color: #eaf2ff;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .hidden { display: none !important; }
-
-  /* ================= 输入页 ================= */
-  #entry {
-    position: fixed; inset: 0;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    gap: 12px;
-    padding: 24px;
-    z-index: 10;
-    animation: fadeIn .6s ease;
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to   { opacity: 1; transform: none; }
-  }
-
-  #entry .emoji {
-    font-size: clamp(40px, 12vw, 72px);
-    filter: drop-shadow(0 0 20px rgba(120, 220, 160, .5));
-    animation: bob 3s ease-in-out infinite;
-  }
-  @keyframes bob {
-    0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(-10px); }
-  }
-
-  #entry h1 {
-    margin: 0;
-    font-size: clamp(26px, 7vw, 42px);
-    letter-spacing: 2px;
-    background: linear-gradient(90deg, #ffd93d, #ff9ff3, #6bcbff, #7bed9f, #ffd93d);
-    background-size: 200% auto;
-    -webkit-background-clip: text; background-clip: text;
-    color: transparent;
-    animation: shimmer 5s linear infinite;
-  }
-  @keyframes shimmer { to { background-position: 200% center; } }
-
-  #entry p {
-    margin: 0 0 6px;
-    color: #9fb3d1;
-    font-size: clamp(13px, 3.5vw, 15px);
-  }
-
-  #nameInput {
-    width: min(320px, 84vw);
-    padding: 14px 18px;
-    font-size: 17px;
-    text-align: center;
-    color: #fff;
-    background: rgba(255, 255, 255, .07);
-    border: 1px solid rgba(255, 255, 255, .18);
-    border-radius: 14px;
-    outline: none;
-    transition: border-color .25s, background .25s, box-shadow .25s;
-  }
-  #nameInput::placeholder { color: #6b7d96; }
-  #nameInput:focus {
-    border-color: rgba(255, 217, 61, .7);
-    background: rgba(255, 255, 255, .1);
-    box-shadow: 0 0 0 4px rgba(255, 217, 61, .12), 0 0 24px rgba(255, 217, 61, .2);
-  }
-  #nameInput.shake { animation: shake .45s ease; }
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    18% { transform: translateX(-9px); }
-    36% { transform: translateX(9px); }
-    54% { transform: translateX(-6px); }
-    72% { transform: translateX(6px); }
-    88% { transform: translateX(-3px); }
-  }
-
-  #err {
-    min-height: 20px;
-    font-size: 13px;
-    color: #ff8f8f;
-    letter-spacing: .5px;
-    opacity: 0;
-    transition: opacity .25s;
-    text-align: center;
-  }
-  #err.show { opacity: 1; }
-
-  #enterBtn {
-    padding: 13px 34px;
-    font-size: 16px;
-    font-weight: 600;
-    color: #06210f;
-    background: linear-gradient(135deg, #a8e063, #56ab2f);
-    border: none;
-    border-radius: 14px;
-    cursor: pointer;
-    box-shadow: 0 8px 26px rgba(86, 171, 47, .35);
-    transition: transform .18s, box-shadow .18s;
-  }
-  #enterBtn:hover  { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(86, 171, 47, .5); }
-  #enterBtn:active { transform: translateY(0) scale(.98); }
-
-  /* ================= 圣诞树场景 ================= */
-  #scene { position: fixed; inset: 0; z-index: 5; }
-
-  #cv { position: absolute; inset: 0; display: block; }
-
-  #greet {
-    position: absolute;
-    left: 0; right: 0;
-    bottom: calc(3vh + env(safe-area-inset-bottom));
-    text-align: center;
-    pointer-events: none;
-  }
-  #greet .merry {
-    font-size: clamp(11px, 3vw, 14px);
-    letter-spacing: 6px;
-    color: #8fa8c8;
-    margin-bottom: 6px;
-  }
-  #who {
-    display: inline-block;
-    font-size: clamp(24px, 6.5vw, 52px);
-    font-weight: 800;
-    letter-spacing: 2px;
-    background: linear-gradient(90deg, #ffd93d, #ff8fab, #a29bfe, #7bed9f, #ffd93d);
-    background-size: 200% auto;
-    -webkit-background-clip: text; background-clip: text;
-    color: transparent;
-    animation: shimmer 4s linear infinite;
-  }
-  #greet .wish {
-    margin-top: 8px;
-    font-size: clamp(12px, 3.2vw, 15px);
-    color: #a8bdd8;
-    letter-spacing: 1px;
-  }
-
-  #changeBtn {
-    position: absolute;
-    top: calc(14px + env(safe-area-inset-top));
-    right: 14px;
-    padding: 8px 14px;
-    font-size: 12px;
-    color: #b9cbe3;
-    background: rgba(255, 255, 255, .06);
-    border: 1px solid rgba(255, 255, 255, .14);
-    border-radius: 10px;
-    cursor: pointer;
-    backdrop-filter: blur(6px);
-    transition: .2s;
-  }
-  #changeBtn:hover { background: rgba(255, 255, 255, .14); color: #fff; }
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#14294a,#0a1324 45%,#04070e);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#eaf2ff;-webkit-tap-highlight-color:transparent}
+.hide{display:none!important}
+#entry{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;z-index:10}
+#entry .ico{font-size:64px;filter:drop-shadow(0 0 18px rgba(120,220,160,.5));animation:up 3s ease-in-out infinite}
+@keyframes up{50%{transform:translateY(-10px)}}
+h1{margin:0;font-size:clamp(26px,7vw,42px);letter-spacing:2px;background:linear-gradient(90deg,#ffd93d,#ff9ff3,#6bcbff,#7bed9f,#ffd93d);background-size:200%;-webkit-background-clip:text;color:transparent;animation:sh 5s linear infinite}
+@keyframes sh{to{background-position:200%}}
+#entry p{margin:0;color:#9fb3d1;font-size:14px}
+#name{width:min(320px,84vw);padding:14px;font-size:17px;text-align:center;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:14px;outline:none}
+#name:focus{border-color:rgba(255,217,61,.7);box-shadow:0 0 0 4px rgba(255,217,61,.15)}
+#name.bad{animation:sk .45s}
+@keyframes sk{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+#err{min-height:20px;font-size:13px;color:#ff8f8f;opacity:0;transition:.25s}
+#err.on{opacity:1}
+#go{padding:13px 34px;font-size:16px;font-weight:600;color:#06210f;background:linear-gradient(135deg,#a8e063,#56ab2f);border:0;border-radius:14px;box-shadow:0 8px 26px rgba(86,171,47,.35)}
+#scene{position:fixed;inset:0;z-index:5}
+canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+#greet{position:absolute;left:0;right:0;bottom:calc(3vh + env(safe-area-inset-bottom));text-align:center;pointer-events:none}
+#greet .m{font-size:12px;letter-spacing:6px;color:#8fa8c8;margin-bottom:6px}
+#who{font-size:clamp(26px,7vw,52px);font-weight:800;letter-spacing:2px;background:linear-gradient(90deg,#ffd93d,#ff8fab,#a29bfe,#7bed9f,#ffd93d);background-size:200%;-webkit-background-clip:text;color:transparent;animation:sh 4s linear infinite}
+#greet .w{margin-top:8px;font-size:13px;color:#a8bdd8}
+#out{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;padding:8px 14px;font-size:12px;color:#b9cbe3;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:10px}
 </style>
 </head>
 <body>
-
-<!-- ---------- 输入页 ---------- -->
 <div id="entry">
-  <div class="emoji">🎄</div>
+  <div class="ico">🎄</div>
   <h1>Merry Christmas</h1>
   <p>输入专属名字，点亮圣诞树</p>
-  <input id="nameInput" type="text" maxlength="16" placeholder="输入名字…" autocomplete="off" />
+  <input id="name" maxlength="16" placeholder="输入名字…" autocomplete="off">
   <div id="err"></div>
-  <button id="enterBtn">点亮圣诞树</button>
+  <button id="go">点亮圣诞树</button>
 </div>
-
-<!-- ---------- 圣诞树场景 ---------- -->
-<div id="scene" class="hidden">
+<div id="scene" class="hide">
   <canvas id="cv"></canvas>
-  <button id="changeBtn">退出</button>
+  <button id="out">退出</button>
   <div id="greet">
-    <div class="merry">MERRY CHRISTMAS</div>
+    <div class="m">MERRY CHRISTMAS</div>
     <div id="who"></div>
-    <div class="wish">愿这个冬天，所有的美好都奔向你 ✨</div>
+    <div class="w">愿这个冬天，所有的美好都奔向你 ✨</div>
   </div>
 </div>
-
 <script>
-(() => {
-  'use strict';
-
-  /* ==========================================================
-     ⭐ 只允许这个名字进入
-     ========================================================== */
-  const ALLOWED_NAME = '张晨曦';
-  /* ========================================================== */
-
-  const PASS_KEY = 'xmas_unlocked';
-  const norm = s => (s || '').trim().toLowerCase();
-
-  const entry     = document.getElementById('entry');
-  const scene     = document.getElementById('scene');
-  const cv        = document.getElementById('cv');
-  const ctx       = cv.getContext('2d');
-  const nameInput = document.getElementById('nameInput');
-  const enterBtn  = document.getElementById('enterBtn');
-  const whoEl     = document.getElementById('who');
-  const changeBtn = document.getElementById('changeBtn');
-  const errEl     = document.getElementById('err');
-
-  let W = 0, H = 0, DPR = 1;
-  let tree = null, lights = [], snow = [];
-  let running = false, startTime = 0;
-
-  const rand = (a, b) => a + Math.random() * (b - a);
-
-  /* ================= 通行证 ================= */
-  function isUnlocked() {
-    try {
-      return norm(localStorage.getItem(PASS_KEY)) === norm(ALLOWED_NAME);
-    } catch (e) { return false; }
-  }
-  function unlock(name) {
-    try { localStorage.setItem(PASS_KEY, name); } catch (e) {}
-  }
-  function relock() {
-    try { localStorage.removeItem(PASS_KEY); } catch (e) {}
-  }
-  function storedName() {
-    try { return localStorage.getItem(PASS_KEY) || ALLOWED_NAME; }
-    catch (e) { return ALLOWED_NAME; }
-  }
-
-  /* ================= 布局 ================= */
-  function resize() {
-    DPR = Math.min(window
+const OK='张晨曦',KEY='xmas_ok',norm=s=>s.trim().toLowerCase();
+const $=id=>document.getElementById(id),entry=$('entry'),scene=$('scene'),cv=$('cv'),ctx=cv.getContext('2d');
+let W,H,DPR,tree,lights=[],snow=[],run=false,start=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function enter(){ $('who').textContent=OK; entry.classList.add('hide'); scene.classList.remove('hide'); resize(); start=0; if(!run){run=true;requestAnimationFrame(loop)} }
+function fail(m){ const e=$('err'),i=$('name'); e.textContent=m; e.classList.add('on'); i.classList.remove('bad'); void i.offsetWidth; i.classList.add('bad'); i.focus() }
+$('go').onclick=()=>{ const v=norm($('name').value); if(!v) return fail('先输入名字吧～'); if(v===norm(OK)){ try{localStorage.setItem(KEY,OK)}catch(e){} enter(); } else fail('这个名字不对哦，再想想～'); };
+$('name').onkeydown=e=>{ if(e.key==='Enter') $('go').click(); };
+$('name').oninput=()=>$('err').classList.remove('on');
+$('out').onclick=()=>{ run=false; scene.classList.add('hide'); entry.classList.remove('hide'); $('name').value=''; $('err').classList.remove('on'); try{localStorage.removeItem(KEY)}catch(e){} };
+function resize(){ DPR=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); build(); }
+function build(){
+  const cx=W/2,top=H*.16,bot=H*.78,th=bot-top,mh=Math.min(W*.42,th*.46),n=5,lh=th/n*1.45,gap=(th-lh)/(n-1),ls=[];
+  for(let i=0;i<n;i++){ const yt=top+gap*i,yb=yt+lh,hw=mh*(i+1)/n; ls.push({yt,yb,hw}); }
+  tree={cx,top,bot,th,mh,ls}; lights=[];
+  const pal=['#ff5252','#ffd93d','#6bcbff','#ff9ff3','#7bed9f','#fff','#ffa94d'];
+  ls.forEach((L,i)=>{ for(let k=0;k<4+i*2;k++){ const t=rnd(.18,.94),y=L.yt+(L.yb-L.yt)*t,hw=L.hw*t,x=cx+rnd(-hw,hw)*.9; lights.push({x,y,r:rnd(2.5,5.5),c:pal[Math.random()*pal.length|0],p:rnd(0,6.28),s:rnd(1.2,3.2)}); } });
+  snow=Array.from({length:Math.max(60,Math.min(180,W*H/10000|0))},()=>flake(true));
+}
+function flake(init){ return {x:rnd(0,W),y:init?rnd(0,H):rnd(-20,-5),r:rnd(.8,2.4),vy:rnd(.4,1.4),vx:rnd(-.25,.25),sw:rnd(0,6.28),ss:rnd(.008,.025),sa:rnd(.2,.8),a:rnd(.35,.9)}; }
+function star(x,y,R,rot){ ctx.beginPath(); for(let i=0;i<10;i++){ const r=i%2?R*.42:R,a=rot+i*Math.PI/5-Math.PI/2,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r; i?ctx.lineTo(px,py):ctx.moveTo(px,py); } ctx.closePath(); }
+function loop(now){
+  if(!run) return; if(!start) start=now; const t=(now-start)/1000; ctx.clearRect(0,0,W,H);
+  const{cx,top,bot,th,mh,ls}=tree;
+  let g=ctx.createRadialGradient(cx,bot+th*.08,0,cx,bot+th*.08,mh*1.8); g.addColorStop(0,'rgba(180,215,255,.16)'); g.addColorStop(1,'rgba(180,215,255,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(cx,bot+th*.08,mh*1.8,th*.14,0,0,6.3); ctx.fill();
+  const tw=Math.max(8,mh*.15); g=ctx.createLinearGradient(cx-tw/2,0,cx+tw/2,0); g.addColorStop(0,'#2e1d10'); g.addColorStop(.45,'#5c3a20'); g.addColorStop(1,'#2e1d10'); ctx.fillStyle=g; ctx.fillRect(cx-tw/2,bot-th*.06,tw,th*.16);
+  ls.forEach(L=>{ g=ctx.createLinearGradient(cx-L.hw,L.yt,cx+L.hw,L.yb); g.addColorStop(0,'#0b4a2b'); g.addColorStop(.45,'#1d8f52'); g.addColorStop(.6,'#24a75f'); g.addColorStop(1,'#0a3f26'); ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(cx,L.yt); ctx.lineTo(cx-L.hw,L.yb); ctx.lineTo(cx+L.hw,L.yb); ctx.fill(); });
+  const gs=Math.min(mh*.42,th*.15),by=bot+th*.03;
+  [[cx-mh*.78,gs*.9,'#c0392b','#ffd93d'],[cx+mh*.45,gs*.75,'#2e86de','#fff'],[cx-mh*.18,gs*.6,'#8e44ad','#ffd93d']].forEach(([x,w,c,r])=>{ const y=by-w; ctx.fillStyle=c; ctx.fillRect(x,y,w,w); ctx.fillStyle=r; ctx.fillRect(x+w/2-w*.08,y,w*.16,w); ctx.fillRect(x,y+w/2-w*.08,w,w*.16); });
+  ctx.save(); lights.forEach(l=>{ const a=.25+.75*(.5+.5*Math.sin(t*l.s+l.p)); ctx.globalAlpha=a; ctx.fillStyle=l.c; ctx.shadowColor=l.c; ctx.shadowBlur=14*a; ctx.beginPath(); ctx.arc(l.x,l.y,l.r,0,6.3); ctx.fill(); }); ctx.restore();
+  const sy=top-4+Math.sin(t*1.6)*3,R=Math.max(12,Math.min(W,H)*.028)*(.85+.15*Math.sin(t*2.2)); ctx.save(); g=ctx.createRadialGradient(cx,sy,0,cx,sy,R*4.5); g.addColorStop(0,'rgba(255,224,102,.55)'); g.addColorStop(1,'rgba(255,200,60,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,sy,R*4.5,0,6.3); ctx.fill(); ctx.fillStyle='#ffe066'; ctx.shadowColor='#ffe066'; ctx.shadowBlur=22; star(cx,sy,R,Math.sin(t*.6)*.08); ctx.fill(); ctx.restore();
+  ctx.save(); snow.forEach(f=>{ f.sw+=f.ss; f.y+=f.vy; f.x+=f.vx+Math.sin(f.sw)*f.sa*.5; if(f.y>H+12) Object.assign(f,flake(false)); if(f.x<-12) f.x=W+12; if(f.x>W+12) f.x=-12; ctx.globalAlpha=f.a; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.3); ctx.fill(); }); ctx.restore();
+  requestAnimationFrame(loop);
+}
+addEventListener('resize',()=>{ if(run) resize(); });
+try{ if(localStorage.getItem(KEY)===OK) enter(); }catch(e){}
+</script>
+</body>
+</html>
